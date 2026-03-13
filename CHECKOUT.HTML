@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finalizar Compra - TikTok Shop</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .btn-active-scale { transition: transform 0.1s ease; }
+        .btn-active-scale:active { transform: scale(0.96); }
+        input::placeholder { color: #9ca3af; }
+        
+        /* Suaviza a abertura das abas */
+        .step-transition { transition: all 0.4s ease-in-out; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeIn 0.4s ease forwards; }
+
+        /* Animação do Modal PIX */
+        .modal-enter { opacity: 1; transform: scale(1); }
+        .modal-exit { opacity: 0; transform: scale(0.95); pointer-events: none; }
+    </style>
+</head>
+<body class="bg-[#f3f4f6] antialiased font-sans text-gray-800 pb-10">
+
+    <div class="max-w-md mx-auto p-4 space-y-4 pt-6">
+
+        <div class="bg-white rounded-xl shadow-sm p-4 flex justify-between items-center">
+            <div class="flex items-center text-xl font-bold gap-1.5 tracking-tight">
+                <i class="fa-brands fa-tiktok text-black"></i>
+                <span>TikTok <span class="font-normal">Shop</span></span>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <i class="fa-solid fa-shield text-[#00a650] text-3xl drop-shadow-sm"></i>
+                <div class="flex flex-col leading-none text-[#00a650]">
+                    <span class="text-[9px] font-extrabold tracking-wider">PAGAMENTO</span>
+                    <span class="text-[12px] font-black tracking-tight">100% SEGURO</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm p-5">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="font-bold text-gray-900 text-[15px]">Seu carrinho</h2>
+                <span id="badge-itens" class="bg-[#0066b2] text-white text-[10px] w-[22px] h-[22px] flex items-center justify-center rounded-full font-bold">1</span>
+            </div>
+
+            <div class="flex items-start gap-4">
+                <div class="w-16 h-16 border border-gray-100 rounded-lg p-1 shrink-0 flex items-center justify-center bg-white shadow-sm">
+                    <img src="img1.webp" class="max-w-full max-h-full object-contain mix-blend-multiply">
+                </div>
+                <div class="flex-1">
+                    <h3 class="font-bold text-gray-800 text-[13px] leading-tight">JBL PartyBox Stage 320BR</h3>
+                    <p class="text-xs text-gray-500 mt-0.5">A rainha das festas chegou</p>
+                    <p class="text-[#00a650] font-bold text-[15px] mt-1.5">R$ 39,00</p>
+                    
+                    <div class="flex items-center gap-4 bg-gray-50 border border-gray-100 rounded-full px-2.5 py-1 w-fit mt-2.5 text-sm">
+                        <button id="btn-minus" class="text-gray-400 hover:text-gray-600 transition-colors w-4"><i class="fa-solid fa-minus text-[10px]"></i></button>
+                        <span id="qtd-itens" class="font-bold text-xs text-gray-800 w-3 text-center">1</span>
+                        <button id="btn-plus" class="text-gray-400 hover:text-gray-600 transition-colors w-4"><i class="fa-solid fa-plus text-[10px]"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-100 mt-5 pt-4 space-y-2.5">
+                <div class="flex justify-between text-[13px] text-gray-500">
+                    <span id="text-subtotal">Subtotal (1x)</span>
+                    <span id="val-subtotal">R$ 29,00</span>
+                </div>
+                
+                <div id="linha-frete" class="flex justify-between text-[13px] text-gray-500 hidden animate-fade-in">
+                    <span>Frete Fixo</span>
+                    <span id="val-frete">R$ 11,00</span>
+                </div>
+
+                <div class="flex justify-between font-black text-gray-900 text-[15px] pt-1">
+                    <span>Total:</span>
+                    <span id="val-total">R$ 29,00</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm p-5 step-transition" id="bloco-identificacao">
+            <div class="flex items-center justify-between mb-5">
+                <div class="flex items-center gap-3">
+                    <div id="icon-identificacao" class="w-9 h-9 rounded-full bg-[#0066b2] flex items-center justify-center text-white shadow-sm transition-colors">
+                        <i class="fa-regular fa-user text-lg"></i>
+                    </div>
+                    <h2 class="font-bold text-gray-900 text-[17px]">Identifique-se</h2>
+                </div>
+                <button id="btn-editar-identificacao" class="hidden text-[#0066b2] text-[13px] font-bold hover:underline">Editar</button>
+            </div>
+
+            <div id="summary-identificacao" class="hidden pl-12 pb-2 -mt-3">
+                <p class="text-[13px] text-gray-600 font-medium">Dados validados com sucesso.</p>
+                <p id="summary-email" class="text-[14px] font-bold text-gray-900 mt-0.5"></p>
+            </div>
+
+            <div id="form-identificacao" class="space-y-4 animate-fade-in">
+                <div>
+                    <label class="block text-[12px] font-bold text-gray-800 mb-1.5 ml-1">Nome e sobrenome</label>
+                    <input type="text" id="input-nome" placeholder="Nome e sobrenome" class="w-full border border-gray-200 rounded-lg px-3.5 py-3 text-[13px] text-gray-800 outline-none focus:border-[#0066b2] focus:ring-1 focus:ring-[#0066b2] bg-[#fcfcfc] transition-all">
+                    <span id="error-nome" class="text-red-500 text-[11px] font-bold ml-1 hidden mt-1">Insira seu nome completo.</span>
+                </div>
+
+                <div>
+                    <label class="block text-[12px] font-bold text-gray-800 mb-1.5 ml-1">CPF <span class="font-normal text-gray-400">(Apenas 1 por cliente)</span></label>
+                    <input type="text" id="input-cpf" placeholder="000.000.000-00" maxlength="14" class="w-full border border-gray-200 rounded-lg px-3.5 py-3 text-[13px] text-gray-800 outline-none focus:border-[#0066b2] focus:ring-1 focus:ring-[#0066b2] bg-[#fcfcfc] transition-all">
+                    <span id="error-cpf" class="text-red-500 text-[11px] font-bold ml-1 hidden mt-1">CPF inválido. Verifique e tente novamente.</span>
+                </div>
+
+                <div>
+                    <label class="block text-[12px] font-bold text-gray-800 mb-1.5 ml-1">E-mail</label>
+                    <input type="email" id="input-email" placeholder="E-mail" class="w-full border border-gray-200 rounded-lg px-3.5 py-3 text-[13px] text-gray-800 outline-none focus:border-[#0066b2] focus:ring-1 focus:ring-[#0066b2] bg-[#fcfcfc] transition-all">
+                    <span id="error-email" class="text-red-500 text-[11px] font-bold ml-1 hidden mt-1">Insira um e-mail válido.</span>
+                </div>
+
+                <div>
+                    <label class="block text-[12px] font-bold text-gray-800 mb-1.5 ml-1">Telefone/WhatsApp</label>
+                    <input type="tel" id="input-telefone" placeholder="(00) 00000-0000" maxlength="15" class="w-full border border-gray-200 rounded-lg px-3.5 py-3 text-[13px] text-gray-800 outline-none focus:border-[#0066b2] focus:ring-1 focus:ring-[#0066b2] bg-[#fcfcfc] transition-all">
+                    <span id="error-telefone" class="text-red-500 text-[11px] font-bold ml-1 hidden mt-1">Insira um telefone válido com DDD.</span>
+                </div>
+
+                <button type="button" id="btn-ir-entrega" class="w-full bg-[#0066b2] hover:bg-[#005596] text-white font-bold py-3.5 rounded-lg mt-3 text-[14px] btn-active-scale shadow-md shadow-[#0066b2]/20 tracking-wide">
+                    IR PARA A ENTREGA
+                </button>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm p-5 hidden step-transition animate-fade-in" id="bloco-entrega">
+            <div class="flex items-center justify-between mb-5">
+                <div class="flex items-center gap-3">
+                    <div id="icon-entrega" class="w-9 h-9 rounded-full bg-[#0066b2] flex items-center justify-center text-white shadow-sm transition-colors">
+                        <i class="fa-solid fa-truck text-sm"></i>
+                    </div>
+                    <h2 class="font-bold text-gray-900 text-[17px]">Entrega</h2>
+                </div>
+                <button id="btn-editar-entrega" class="hidden text-[#0066b2] text-[13px] font-bold hover:underline">Editar</button>
+            </div>
+
+            <div id="summary-entrega" class="hidden pl-12 pb-2 -mt-3">
+                <p class="text-[13px] text-gray-600 font-medium">Endereço validado.</p>
+                <p id="summary-endereco-texto" class="text-[14px] font-bold text-gray-900 mt-0.5"></p>
+            </div>
+
+            <div id="form-entrega" class="space-y-4">
+                <div class="relative">
+                    <label class="block text-[12px] font-bold text-gray-800 mb-1.5 ml-1">CEP</label>
+                    <input type="text" id="input-cep" placeholder="00000-000" maxlength="9" class="w-full border border-[#0066b2] rounded-lg px-3.5 py-3 text-[13px] text-gray-800 outline-none focus:ring-1 focus:ring-[#0066b2] bg-white transition-all font-bold tracking-wider">
+                    <div id="cep-loading" class="absolute right-3 top-[34px] hidden">
+                        <i class="fa-solid fa-circle-notch fa-spin text-[#0066b2] text-lg"></i>
+                    </div>
+                    <span id="cep-error" class="text-red-500 text-[11px] font-bold ml-1 hidden mt-1">CEP não encontrado ou inválido.</span>
+                </div>
+
+                <div id="campos-extras" class="hidden overflow-hidden transition-all duration-500 ease-in-out opacity-0 max-h-0 space-y-4 pt-2">
+                    <div>
+                        <label class="block text-[12px] font-bold text-gray-800 mb-1.5 ml-1">Endereço</label>
+                        <input type="text" id="input-endereco" class="w-full border border-gray-200 rounded-lg px-3.5 py-3 text-[13px] text-gray-800 outline-none focus:border-[#0066b2] focus:ring-1 focus:ring-[#0066b2] bg-[#fcfcfc] transition-all">
+                    </div>
+
+                    <div class="flex gap-3 items-center">
+                        <div class="flex-1">
+                            <label class="block text-[12px] font-bold text-gray-800 mb-1.5 ml-1">Número</label>
+                            <input type="text" id="input-numero" placeholder="Apenas números" class="w-full border border-gray-200 rounded-lg px-3.5 py-3 text-[13px] text-gray-800 outline-none focus:border-[#0066b2] focus:ring-1 focus:ring-[#0066b2] bg-[#fcfcfc] transition-all">
+                        </div>
+                        <div class="flex items-center gap-2 mt-5 pr-2">
+                            <input type="checkbox" id="check-sn" class="w-4 h-4 rounded border-gray-300 text-[#0066b2] focus:ring-[#0066b2] accent-[#0066b2]">
+                            <label for="check-sn" class="text-[12px] font-medium text-gray-600 cursor-pointer">S/N</label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[12px] font-bold text-gray-800 mb-1.5 ml-1">Complemento <span class="font-normal text-gray-400">(opcional)</span></label>
+                        <input type="text" id="input-complemento" placeholder="Apartamento, unidade, etc." class="w-full border border-gray-200 rounded-lg px-3.5 py-3 text-[13px] text-gray-800 outline-none focus:border-[#0066b2] focus:ring-1 focus:ring-[#0066b2] bg-[#fcfcfc] transition-all">
+                    </div>
+
+                    <div class="flex gap-3">
+                        <div class="flex-1">
+                            <label class="block text-[12px] font-bold text-gray-800 mb-1.5 ml-1">Bairro</label>
+                            <input type="text" id="input-bairro" class="w-full border border-gray-200 rounded-lg px-3.5 py-3 text-[13px] text-gray-800 outline-none focus:border-[#0066b2] focus:ring-1 focus:ring-[#0066b2] bg-[#fcfcfc] transition-all">
+                        </div>
+                        <div class="flex-1">
+                            <label class="block text-[12px] font-bold text-gray-800 mb-1.5 ml-1">Cidade</label>
+                            <input type="text" id="input-cidade" class="w-full border border-gray-200 rounded-lg px-3.5 py-3 text-[13px] text-gray-800 outline-none focus:border-[#0066b2] focus:ring-1 focus:ring-[#0066b2] bg-[#fcfcfc] transition-all">
+                        </div>
+                    </div>
+
+                    <div class="flex gap-3">
+                        <div class="flex-1">
+                            <label class="block text-[12px] font-bold text-gray-800 mb-1.5 ml-1">Estado</label>
+                            <select id="input-estado" class="w-full border border-gray-200 rounded-lg px-3.5 py-3 text-[13px] text-gray-800 outline-none focus:border-[#0066b2] focus:ring-1 focus:ring-[#0066b2] bg-[#fcfcfc] transition-all appearance-none">
+                                <option value="">Selecione</option>
+                                <option value="AC">AC</option><option value="AL">AL</option><option value="AP">AP</option><option value="AM">AM</option><option value="BA">BA</option><option value="CE">CE</option><option value="DF">DF</option><option value="ES">ES</option><option value="GO">GO</option><option value="MA">MA</option><option value="MT">MT</option><option value="MS">MS</option><option value="MG">MG</option><option value="PA">PA</option><option value="PB">PB</option><option value="PR">PR</option><option value="PE">PE</option><option value="PI">PI</option><option value="RJ">RJ</option><option value="RN">RN</option><option value="RS">RS</option><option value="RO">RO</option><option value="RR">RR</option><option value="SC">SC</option><option value="SP">SP</option><option value="SE">SE</option><option value="TO">TO</option>
+                            </select>
+                        </div>
+                        <div class="flex-1">
+                            <label class="block text-[12px] font-bold text-gray-800 mb-1.5 ml-1">País</label>
+                            <select class="w-full border border-gray-200 rounded-lg px-3.5 py-3 text-[13px] text-gray-800 outline-none focus:border-[#0066b2] focus:ring-1 focus:ring-[#0066b2] bg-[#fcfcfc] transition-all appearance-none">
+                                <option>Brasil</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-gray-100 mt-2">
+                        <h3 class="font-bold text-[13px] text-gray-900 mb-3 ml-1">Frete Fixo Nacional</h3>
+                        <div class="bg-[#0066b2]/5 border border-[#0066b2] rounded-xl p-4 flex justify-between items-center">
+                            <div class="flex flex-col">
+                                <span class="text-[13px] font-bold text-gray-800">Transportadora Padrão</span>
+                                <span class="text-[11px] text-gray-500">Entrega garantida em todo o Brasil</span>
+                            </div>
+                            <span class="font-bold text-[13px] text-gray-900">R$ 11,00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4 flex flex-col items-center gap-3 w-full">
+                    <span id="msg-erro-endereco" class="text-red-500 text-[11px] font-bold hidden w-full text-center bg-red-50 p-2 rounded border border-red-100">Por favor, preencha as informações de endereço corretamente.</span>
+                    
+                    <button type="button" id="btn-voltar" class="text-[13px] text-gray-500 font-bold hover:text-gray-800 p-2">
+                        Voltar
+                    </button>
+                    <button type="button" id="btn-ir-pagamento" class="w-full bg-[#111827] hover:bg-black text-white font-bold py-4 rounded-xl text-[14px] btn-active-scale shadow-lg shadow-black/20 tracking-wide">
+                        IR PARA O PAGAMENTO
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm p-5 hidden step-transition animate-fade-in" id="bloco-pagamento">
+            <div class="flex items-center gap-3 mb-5">
+                <div class="w-9 h-9 rounded-full bg-[#0066b2] flex items-center justify-center text-white shadow-sm">
+                    <i class="fa-regular fa-credit-card text-sm"></i>
+                </div>
+                <h2 class="font-bold text-gray-900 text-[17px]">Pagamento</h2>
+            </div>
+
+            <div class="pt-2 flex flex-col items-center gap-3">
+                <button type="button" id="btn-voltar-pagamento" class="text-[13px] text-gray-500 font-bold hover:text-gray-800 p-2 mb-2">
+                    Voltar
+                </button>
+                <button type="button" id="btn-pagar-agora" class="w-full bg-[#111827] hover:bg-black text-white font-bold py-4 rounded-xl text-[14px] btn-active-scale shadow-lg shadow-black/20 tracking-wide">
+                    PAGAR AGORA
+                </button>
+                <p class="text-center text-[12px] text-gray-500 mt-2">
+                    Pagamento seguro via <span class="font-bold text-gray-800">PIX</span> com aprovação imediata.
+                </p>
+            </div>
+        </div>
+
+        <p class="text-center text-[11px] text-gray-400 font-medium pt-2">
+            <i class="fa-solid fa-lock mr-1"></i> Compra 100% segura.
+        </p>
+
+    </div>
+
+    <div id="pix-modal" class="fixed inset-0 bg-black/70 z-[60] flex items-center justify-center p-4 transition-all duration-300 opacity-0 pointer-events-none">
+        <div class="bg-white rounded-2xl w-full max-w-[340px] p-6 relative flex flex-col items-center transform scale-95 transition-transform duration-300 shadow-2xl" id="pix-modal-card">
+            
+            <button id="close-pix-modal" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            
+            <div class="w-14 h-14 bg-[#e6f4ea] rounded-full flex items-center justify-center mb-3 mt-2 shadow-inner">
+                <i class="fa-solid fa-check text-[#00a650] text-2xl"></i>
+            </div>
+            
+            <h3 class="text-lg font-black text-gray-900">Pagamento Gerado!</h3>
+            <p class="text-[11px] text-gray-500 font-medium mt-1">Expira em: <span id="pix-expire-date" class="font-bold text-gray-700"></span></p>
+            
+            <p id="pix-modal-total" class="text-[26px] font-black text-[#00a650] mt-3 mb-5">R$ 40,00</p>
+            
+            <div class="border-2 border-dashed border-gray-300 rounded-xl p-3 mb-5 bg-white w-[190px] h-[190px] flex items-center justify-center">
+                <img src="qrcode.png" alt="QR Code PIX" class="w-full h-full object-contain">
+            </div>
+
+            <button id="btn-copy-code" class="w-full bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-lg p-3 flex justify-between items-center mb-4 transition-colors">
+                <span id="text-copy-input" class="text-[11px] text-gray-500 truncate w-[85%] font-mono text-left">00020101021226870014br.gov.bcb.pix2565qrcod...</span>
+                <i class="fa-regular fa-copy text-gray-400 ml-2" id="icon-copy-code"></i>
+            </button>
+
+            <button id="btn-copy-pix" class="w-full bg-[#111827] hover:bg-black text-white font-bold py-3.5 rounded-xl text-[14px] btn-active-scale shadow-lg flex items-center justify-center gap-2">
+                <i class="fa-regular fa-copy" id="icon-copy"></i> <span id="text-copy">Copiar Código PIX</span>
+            </button>
+            
+            <p class="text-[10px] text-gray-400 mt-4 text-center leading-tight">
+                Ao pagar, você receberá a confirmação imediatamente neste dispositivo.
+            </p>
+        </div>
+    </div>
+
+
+    <script>
+        // --- 1. LÓGICA DO CARRINHO ---
+        const precoUnitario = 29.00; // Ajustado para fechar em R$ 40 cravados com o frete
+        const freteFixo = 11.00;
+        let quantidadeAtual = 1;
+        let freteConfirmado = false; 
+        
+        const btnMinus = document.getElementById('btn-minus');
+        const btnPlus = document.getElementById('btn-plus');
+        const spanQtd = document.getElementById('qtd-itens');
+        const badgeItens = document.getElementById('badge-itens');
+        const textSubtotal = document.getElementById('text-subtotal');
+        const valSubtotal = document.getElementById('val-subtotal');
+        const valTotal = document.getElementById('val-total');
+
+        function formatarMoeda(valor) { return 'R$ ' + valor.toFixed(2).replace('.', ','); }
+
+        function atualizarValores() {
+            const novoPreco = precoUnitario * quantidadeAtual;
+            spanQtd.innerText = quantidadeAtual;
+            badgeItens.innerText = quantidadeAtual;
+            textSubtotal.innerText = `Subtotal (${quantidadeAtual}x)`;
+            valSubtotal.innerText = formatarMoeda(novoPreco);
+
+            let totalFinal = novoPreco;
+
+            if (freteConfirmado) {
+                totalFinal += freteFixo;
+                document.getElementById('val-frete').innerText = formatarMoeda(freteFixo);
+            }
+            
+            valTotal.innerText = formatarMoeda(totalFinal);
+        }
+
+        // Limitando a 1 unidade por CPF
+        btnPlus.addEventListener('click', () => {
+            alert("⚠️ Promoção de lançamento limitada a apenas 1 unidade por CPF.");
+        });
+        btnMinus.addEventListener('click', () => {
+            // Travado no mínimo de 1
+        });
+
+        atualizarValores();
+
+
+        // --- 2. MÁSCARA E VALIDAÇÃO DE CPF E TELEFONE ---
+        
+        // Máscara Telefone
+        const inputTelefone = document.getElementById('input-telefone');
+        inputTelefone.addEventListener('input', function (e) {
+            let x = e.target.value.replace(/\D/g, '').match(/(\d{0,2})(\d{0,5})(\d{0,4})/);
+            e.target.value = !x[2] ? x[1] : '(' + x[1] + ') ' + x[2] + (x[3] ? '-' + x[3] : '');
+        });
+
+        // Máscara CPF
+        const inputCpf = document.getElementById('input-cpf');
+        inputCpf.addEventListener('input', function (e) {
+            let x = e.target.value.replace(/\D/g, '');
+            if (x.length > 11) x = x.slice(0, 11);
+            x = x.replace(/(\d{3})(\d)/, '$1.$2');
+            x = x.replace(/(\d{3})(\d)/, '$1.$2');
+            x = x.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+            e.target.value = x;
+        });
+
+        // Validador Real de CPF
+        function validarCPF(cpf) {
+            cpf = cpf.replace(/[^\d]+/g,'');
+            if(cpf == '' || cpf.length != 11 || /^(\d)\1{10}$/.test(cpf)) return false;
+            let add = 0;
+            for (let i=0; i < 9; i ++) add += parseInt(cpf.charAt(i)) * (10 - i);
+            let rev = 11 - (add % 11);
+            if (rev == 10 || rev == 11) rev = 0;
+            if (rev != parseInt(cpf.charAt(9))) return false;
+            add = 0;
+            for (let i = 0; i < 10; i ++) add += parseInt(cpf.charAt(i)) * (11 - i);
+            rev = 11 - (add % 11);
+            if (rev == 10 || rev == 11) rev = 0;
+            if (rev != parseInt(cpf.charAt(10))) return false;
+            return true;
+        }
+
+        // --- 3. LÓGICA DE IDENTIFICAÇÃO -> ENTREGA ---
+        const btnIrEntrega = document.getElementById('btn-ir-entrega');
+        const formIdent = document.getElementById('form-identificacao');
+        const summaryIdent = document.getElementById('summary-identificacao');
+        const iconIdent = document.getElementById('icon-identificacao');
+        const blocoEntrega = document.getElementById('bloco-entrega');
+        const btnEditarIdent = document.getElementById('btn-editar-identificacao');
+
+        function validarEmail(email) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email); }
+
+        btnIrEntrega.addEventListener('click', () => {
+            let isValid = true;
+            
+            const nome = document.getElementById('input-nome');
+            if (nome.value.trim().indexOf(' ') === -1) { document.getElementById('error-nome').classList.remove('hidden'); nome.classList.add('border-red-500'); isValid = false; } 
+            else { document.getElementById('error-nome').classList.add('hidden'); nome.classList.remove('border-red-500'); }
+
+            // Checagem do CPF na hora do clique
+            const errCpf = document.getElementById('error-cpf');
+            if (!validarCPF(inputCpf.value)) { 
+                errCpf.classList.remove('hidden'); 
+                inputCpf.classList.add('border-red-500'); 
+                isValid = false; 
+            } else { 
+                errCpf.classList.add('hidden'); 
+                inputCpf.classList.remove('border-red-500'); 
+            }
+
+            const email = document.getElementById('input-email');
+            if (!validarEmail(email.value)) { document.getElementById('error-email').classList.remove('hidden'); email.classList.add('border-red-500'); isValid = false; } 
+            else { document.getElementById('error-email').classList.add('hidden'); email.classList.remove('border-red-500'); }
+
+            const telefone = document.getElementById('input-telefone');
+            if (telefone.value.length < 14) { document.getElementById('error-telefone').classList.remove('hidden'); telefone.classList.add('border-red-500'); isValid = false; } 
+            else { document.getElementById('error-telefone').classList.add('hidden'); telefone.classList.remove('border-red-500'); }
+
+            if (isValid) {
+                formIdent.classList.add('hidden');
+                summaryIdent.classList.remove('hidden');
+                btnEditarIdent.classList.remove('hidden');
+                
+                // Exibe email e CPF mascarado no resumo
+                let cpfResumo = inputCpf.value;
+                document.getElementById('summary-email').innerHTML = `${email.value} <br> <span class="text-xs text-gray-500 font-medium">CPF: ${cpfResumo}</span>`;
+                
+                iconIdent.innerHTML = '<i class="fa-solid fa-check text-lg"></i>'; 
+                iconIdent.classList.replace('bg-[#0066b2]', 'bg-[#00a650]'); 
+
+                blocoEntrega.classList.remove('hidden');
+                setTimeout(() => { blocoEntrega.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 100);
+            }
+        });
+
+        function voltarParaIdentificacao() {
+            formIdent.classList.remove('hidden');
+            summaryIdent.classList.add('hidden');
+            btnEditarIdent.classList.add('hidden');
+            blocoEntrega.classList.add('hidden');
+            document.getElementById('bloco-pagamento').classList.add('hidden');
+            
+            freteConfirmado = false;
+            document.getElementById('linha-frete').classList.add('hidden');
+            atualizarValores();
+
+            iconIdent.innerHTML = '<i class="fa-regular fa-user text-lg"></i>';
+            iconIdent.classList.replace('bg-[#00a650]', 'bg-[#0066b2]');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        btnEditarIdent.addEventListener('click', voltarParaIdentificacao);
+
+
+        // --- 4. LÓGICA DO CEP, BUSCA E NÚMERO ---
+        const camposExtras = document.getElementById('campos-extras');
+        const cepInput = document.getElementById('input-cep');
+        const cepError = document.getElementById('cep-error');
+        const cepLoading = document.getElementById('cep-loading');
+        const msgErroEndereco = document.getElementById('msg-erro-endereco');
+        
+        const checkSn = document.getElementById('check-sn');
+        const inputNumero = document.getElementById('input-numero');
+        
+        // Bloqueia letras no Número e desativa se for S/N
+        inputNumero.addEventListener('input', function () {
+            if (!checkSn.checked) {
+                this.value = this.value.replace(/\D/g, '');
+            }
+        });
+
+        checkSn.addEventListener('change', (e) => {
+            if(e.target.checked) {
+                inputNumero.value = 'S/N';
+                inputNumero.disabled = true;
+                inputNumero.classList.add('bg-gray-100', 'text-gray-400');
+                inputNumero.classList.remove('border-red-500');
+            } else {
+                inputNumero.value = '';
+                inputNumero.disabled = false;
+                inputNumero.classList.remove('bg-gray-100', 'text-gray-400');
+            }
+        });
+
+        function esconderCamposExtras(isError = false) {
+            camposExtras.classList.replace('opacity-100', 'opacity-0');
+            camposExtras.classList.replace('max-h-[1000px]', 'max-h-0');
+            setTimeout(() => camposExtras.classList.add('hidden'), 300);
+            msgErroEndereco.classList.add('hidden');
+            
+            if(!isError) {
+                cepError.classList.add('hidden');
+                cepInput.classList.remove('border-red-500');
+            }
+        }
+
+        cepInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, ''); 
+            if (value.length > 5) value = value.replace(/^(\d{5})(\d)/, '$1-$2');
+            e.target.value = value;
+
+            cepError.classList.add('hidden');
+            cepInput.classList.remove('border-red-500');
+
+            if (e.target.value.length === 9) { 
+                buscarCep(value.replace('-', '')); 
+            } else { 
+                esconderCamposExtras(false); 
+            }
+        });
+
+        async function buscarCep(cep) {
+            cepLoading.classList.remove('hidden');
+            cepError.classList.add('hidden');
+            cepInput.classList.remove('border-red-500');
+
+            try {
+                const response = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+                const data = await response.json();
+
+                setTimeout(() => {
+                    cepLoading.classList.add('hidden');
+                    
+                    if (data.erro) {
+                        esconderCamposExtras(true);
+                        cepError.innerText = "CEP não encontrado ou inválido.";
+                        cepError.classList.remove('hidden');
+                        cepInput.classList.add('border-red-500');
+                        return;
+                    }
+
+                    document.getElementById('input-endereco').value = data.logradouro || '';
+                    document.getElementById('input-bairro').value = data.bairro || '';
+                    document.getElementById('input-cidade').value = data.localidade || '';
+                    document.getElementById('input-estado').value = data.uf || '';
+                    
+                    camposExtras.classList.remove('hidden');
+                    setTimeout(() => {
+                        camposExtras.classList.replace('max-h-0', 'max-h-[1000px]');
+                        camposExtras.classList.replace('opacity-0', 'opacity-100');
+                    }, 10);
+
+                    setTimeout(() => {
+                        if(!checkSn.checked) inputNumero.focus();
+                        else document.getElementById('input-complemento').focus();
+                    }, 400); 
+                }, 600); 
+
+            } catch (error) {
+                cepLoading.classList.add('hidden');
+                esconderCamposExtras(true);
+                cepError.innerText = "Erro ao buscar CEP.";
+                cepError.classList.remove('hidden');
+                cepInput.classList.add('border-red-500');
+            }
+        }
+
+
+        // --- 5. LÓGICA DE ENTREGA -> PAGAMENTO ---
+        const btnIrPagamento = document.getElementById('btn-ir-pagamento');
+        const formEntrega = document.getElementById('form-entrega');
+        const summaryEntrega = document.getElementById('summary-entrega');
+        const iconEntrega = document.getElementById('icon-entrega');
+        const btnEditarEntrega = document.getElementById('btn-editar-entrega');
+        const blocoPagamento = document.getElementById('bloco-pagamento');
+
+        document.getElementById('btn-voltar').addEventListener('click', voltarParaIdentificacao);
+
+        btnIrPagamento.addEventListener('click', () => {
+            let hasError = false;
+
+            if(cepInput.value.length < 9 || camposExtras.classList.contains('hidden')) {
+                cepError.innerText = "Preencha o CEP para continuar.";
+                cepError.classList.remove('hidden');
+                cepInput.classList.add('border-red-500');
+                hasError = true;
+            }
+
+            const reqFields = ['input-endereco', 'input-numero', 'input-bairro', 'input-cidade', 'input-estado'];
+            reqFields.forEach(id => {
+                const el = document.getElementById(id);
+                if (!el.disabled && !el.value.trim()) { 
+                    el.classList.add('border-red-500'); 
+                    hasError = true; 
+                } else { 
+                    el.classList.remove('border-red-500'); 
+                }
+            });
+
+            if (hasError) {
+                msgErroEndereco.classList.remove('hidden');
+                return;
+            } else {
+                msgErroEndereco.classList.add('hidden');
+            }
+
+            document.getElementById('input-cep').parentElement.classList.add('hidden');
+            camposExtras.classList.add('hidden');
+            btnIrPagamento.parentElement.classList.add('hidden');
+            
+            summaryEntrega.classList.remove('hidden');
+            btnEditarEntrega.classList.remove('hidden');
+            
+            const end = document.getElementById('input-endereco').value;
+            const num = document.getElementById('input-numero').value;
+            document.getElementById('summary-endereco-texto').innerText = `${end}, ${num}`;
+            
+            iconEntrega.innerHTML = '<i class="fa-solid fa-check text-lg"></i>';
+            iconEntrega.classList.replace('bg-[#0066b2]', 'bg-[#00a650]');
+            
+            // Adiciona frete no carrinho confirmando que o cliente passou para o pgto
+            freteConfirmado = true;
+            document.getElementById('linha-frete').classList.remove('hidden');
+            atualizarValores();
+
+            blocoPagamento.classList.remove('hidden');
+            setTimeout(() => { blocoPagamento.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 100);
+        });
+
+        function voltarParaEntrega() {
+            document.getElementById('input-cep').parentElement.classList.remove('hidden');
+            camposExtras.classList.remove('hidden');
+            btnIrPagamento.parentElement.classList.remove('hidden');
+            
+            summaryEntrega.classList.add('hidden');
+            btnEditarEntrega.classList.add('hidden');
+            blocoPagamento.classList.add('hidden');
+
+            freteConfirmado = false;
+            document.getElementById('linha-frete').classList.add('hidden');
+            atualizarValores();
+            
+            iconEntrega.innerHTML = '<i class="fa-solid fa-truck text-sm"></i>';
+            iconEntrega.classList.replace('bg-[#00a650]', 'bg-[#0066b2]');
+            
+            setTimeout(() => { blocoEntrega.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
+        }
+        
+        document.getElementById('btn-voltar-pagamento').addEventListener('click', voltarParaEntrega);
+        btnEditarEntrega.addEventListener('click', voltarParaEntrega);
+
+
+        // --- 6. LÓGICA DO MODAL PIX E COPIAR ---
+        const btnPagarAgora = document.getElementById('btn-pagar-agora');
+        const pixModal = document.getElementById('pix-modal');
+        const pixModalCard = document.getElementById('pix-modal-card');
+        const closePixModal = document.getElementById('close-pix-modal');
+        
+        const btnCopyPix = document.getElementById('btn-copy-pix');
+        const textCopy = document.getElementById('text-copy');
+        const iconCopy = document.getElementById('icon-copy');
+        
+        const btnCopyCode = document.getElementById('btn-copy-code');
+        const textCopyInput = document.getElementById('text-copy-input');
+        const iconCopyCode = document.getElementById('icon-copy-code');
+        
+        const pixExpireDate = document.getElementById('pix-expire-date');
+        const codigoPixString = "00020126580014br.gov.bcb.pix0136c19d7837-99c2-4b8b-871b-f26bc0782de9520400005303986540540.005802BR592552 895 574 Camila Viana G6014RIO DE JANEIRO62140510JBLOFICIAL63046479";
+
+        function calcularExpiracaoPix() {
+            const dataAtual = new Date();
+            dataAtual.setHours(dataAtual.getHours() + 1);
+
+            const dia = String(dataAtual.getDate()).padStart(2, '0');
+            const mes = String(dataAtual.getMonth() + 1).padStart(2, '0');
+            const ano = dataAtual.getFullYear();
+            const hora = String(dataAtual.getHours()).padStart(2, '0');
+            const min = String(dataAtual.getMinutes()).padStart(2, '0');
+            const sec = String(dataAtual.getSeconds()).padStart(2, '0');
+
+            return `${dia}/${mes}/${ano}, ${hora}:${min}:${sec}`;
+        }
+
+        btnPagarAgora.addEventListener('click', () => {
+            pixExpireDate.innerText = calcularExpiracaoPix();
+            pixModal.classList.remove('pointer-events-none', 'opacity-0');
+            pixModal.classList.add('opacity-100');
+            
+            setTimeout(() => {
+                pixModalCard.classList.remove('scale-95');
+                pixModalCard.classList.add('scale-100');
+            }, 10);
+        });
+
+        closePixModal.addEventListener('click', () => {
+            pixModalCard.classList.remove('scale-100');
+            pixModalCard.classList.add('scale-95');
+            setTimeout(() => {
+                pixModal.classList.remove('opacity-100');
+                pixModal.classList.add('opacity-0', 'pointer-events-none');
+            }, 300);
+        });
+
+        function copiarChavePix(botao, spanTexto, icone, textoOriginal) {
+            navigator.clipboard.writeText(codigoPixString).then(() => {
+                if(spanTexto) spanTexto.innerText = "Copiado!";
+                icone.classList.replace('fa-copy', 'fa-check');
+                icone.classList.add('text-[#00a650]');
+                
+                if(botao.id === 'btn-copy-pix') {
+                    botao.classList.replace('bg-[#111827]', 'bg-[#00a650]');
+                    botao.classList.remove('hover:bg-black');
+                } else {
+                    botao.classList.replace('bg-gray-50', 'bg-green-50');
+                    botao.classList.replace('border-gray-200', 'border-[#00a650]');
+                }
+
+                setTimeout(() => {
+                    if(spanTexto) spanTexto.innerText = textoOriginal;
+                    icone.classList.replace('fa-check', 'fa-copy');
+                    icone.classList.remove('text-[#00a650]');
+                    
+                    if(botao.id === 'btn-copy-pix') {
+                        botao.classList.replace('bg-[#00a650]', 'bg-[#111827]');
+                        botao.classList.add('hover:bg-black');
+                    } else {
+                        botao.classList.replace('bg-green-50', 'bg-gray-50');
+                        botao.classList.replace('border-[#00a650]', 'border-gray-200');
+                    }
+                }, 2500);
+            });
+        }
+
+        btnCopyPix.addEventListener('click', () => copiarChavePix(btnCopyPix, textCopy, iconCopy, "Copiar Código PIX"));
+        btnCopyCode.addEventListener('click', () => copiarChavePix(btnCopyCode, textCopyInput, iconCopyCode, "00020126360014br.gov.bcb.pix011452895574000179520400005303986540540.005802BR592552 895 574 Camila Viana G6014RIO DE JANEIRO62140510JBLOFICIAL63042F50"));
+
+    </script>
+</body>
+</html>

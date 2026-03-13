@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Página de Produto - Estilo Híbrido</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes swing {
+            0% { transform: rotate(0deg); }
+            25% { transform: rotate(10deg); }
+            50% { transform: rotate(0deg); }
+            75% { transform: rotate(-10deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        .btn-active-scale {
+            transition: transform 0.1s ease;
+        }
+        .btn-active-scale:active {
+            transform: scale(0.92);
+        }
+        /* Animações fluídas para as mensagens do chat */
+        @keyframes messageInRight {
+            from { opacity: 0; transform: translateX(20px) scale(0.95); }
+            to { opacity: 1; transform: translateX(0) scale(1); }
+        }
+
+        @keyframes messageInLeft {
+            from { opacity: 0; transform: translateX(-20px) scale(0.95); }
+            to { opacity: 1; transform: translateX(0) scale(1); }
+        }
+
+        .animate-msg-user { 
+            animation: messageInRight 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; 
+        }
+
+        .animate-msg-store { 
+            animation: messageInLeft 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; 
+        }
+
+        
+.animate-bag { animation: swing 2s infinite ease-in-out; }
+/* REGRA CSS CORRIGIDA */
+/* Garante que todos os modais fiquem centralizados ao abrir */
+#cart-drawer.active, 
+#chat-drawer:not(.translate-y-full), 
+#shop-drawer:not(.translate-y-full) { 
+    transform: translate(-50%, 0) !important; 
+}
+
+/* FUNDO ESCURO CORRIGIDO */
+#overlay {
+    background-color: rgba(0, 0, 0, 0.6); /* Cor preta com 60% de transparência */
+    z-index: 45; /* Fica acima do site (40) e abaixo dos modais (50) */
+}
+#overlay.active { 
+    opacity: 1 !important; 
+    pointer-events: auto !important; 
+}    </style>
+</head>
+<header class="fixed top-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/80 backdrop-blur-md z-40 px-4 py-3 flex justify-between items-center border-b border-gray-100">
+    <button id="btn-close" class="btn-active-scale text-gray-800 text-xl w-10 h-10 flex items-center justify-start">
+        <i class="fa-solid fa-xmark"></i>
+    </button>
+    <div class="flex items-center space-x-5 text-gray-800">
+        <button id="btn-share" class="btn-active-scale">
+            <i class="fa-solid fa-share-nodes"></i>
+        </button>
+        <button id="btn-cart" class="btn-active-scale relative">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span class="absolute -top-2 -right-2 bg-[#FE2C55] text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center border border-white">0</span>
+        </button>
+        <button id="btn-more" class="btn-active-scale">
+            <i class="fa-solid fa-ellipsis-vertical"></i>
+        </button>
+    </div>
+</header>
+<div id="overlay" class="fixed inset-0 bg-black/60 z-[45] opacity-0 pointer-events-none transition-opacity duration-300"></div>
+<div id="cart-drawer" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white z-50 rounded-t-3xl p-6 pb-8 shadow-2xl transition-transform duration-300 translate-y-full">
+    <div class="relative w-full flex justify-end mb-2">
+        <button id="close-cart" class="text-gray-400 p-2 hover:bg-gray-100 rounded-full w-8 h-8 flex items-center justify-center">
+            <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+    </div>
+    
+    <div class="flex flex-col items-center text-center">
+        <div class="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mb-4">
+            <i class="fa-solid fa-bag-shopping text-gray-300 text-4xl animate-bag"></i>
+        </div>
+        <h3 class="text-gray-900 font-bold text-lg">Seu carrinho está vazio</h3>
+        <p class="text-gray-500 text-sm mt-1">Parece que você ainda não adicionou produtos.</p>
+        <button disabled class="w-full bg-gray-200 text-gray-400 font-bold py-4 rounded-xl mt-8 cursor-not-allowed">FINALIZAR COMPRA</button>
+        <div class="flex items-center space-x-2 mt-4 text-[11px] text-gray-400 font-medium">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>Pagamento seguro • Entrega garantida</span>
+        </div>
+    </div>
+</div>
+
+<div id="toast-more" class="fixed bottom-20 left-1/2 -translate-x-1/2 bg-white text-gray-800 px-5 py-3 rounded-xl text-[13px] z-50 hidden shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-gray-100 w-[90%] max-w-[320px]">
+    <div class="flex flex-col space-y-0.5">
+        <span class="font-bold text-gray-900 text-sm">Mais opções</span>
+        <span class="text-gray-500 font-medium">Favoritar, denunciar ou ver mais opções.</span>
+    </div>
+</div>
+<body class="bg-gray-200 antialiased font-sans">
+
+    <div class="max-w-md mx-auto bg-gray-75 min-h-screen relative pb-16 shadow-2xl overflow-hidden">
+
+        <div class="absolute top-0 w-full p-4 flex justify-between items-center z-10 pointer-events-none">
+            <button class="bg-black/40 text-white w-10 h-10 rounded-full flex items-center justify-center backdrop-blur-sm pointer-events-auto">
+                <i class="fa-solid fa-arrow-left"></i>
+            </button>
+            <div class="flex space-x-3 pointer-events-auto">
+                <button class="bg-black/40 text-white w-10 h-10 rounded-full flex items-center justify-center backdrop-blur-sm">
+                    <i class="fa-solid fa-share-nodes"></i>
+                </button>
+                <button class="bg-black/40 text-white w-10 h-10 rounded-full flex items-center justify-center backdrop-blur-sm relative">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span class="absolute top-0 right-0 bg-[#FE2C55] text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center border border-white">2</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="w-full bg-white relative">
+            <div id="product-carousel" class="flex overflow-x-auto snap-x snap-mandatory scrollbar-hide w-full aspect-square cursor-grab active:cursor-grabbing pt-12">
+    
+    <div class="snap-center shrink-0 w-full h-full flex items-center justify-center bg-white pointer-events-none p-6">
+        <img src="img1.webp" class="w-full h-full object-contain mix-blend-multiply">
+    </div>
+    
+    <div class="snap-center shrink-0 w-full h-full flex items-center justify-center bg-white pointer-events-none p-6">
+        <img src="img2.webp" class="w-full h-full object-contain mix-blend-multiply">
+    </div>
+    
+    <div class="snap-center shrink-0 w-full h-full flex items-center justify-center bg-white pointer-events-none p-6">
+        <img src="img3.webp" class="w-full h-full object-contain mix-blend-multiply">
+    </div>
+    
+    <div class="snap-center shrink-0 w-full h-full flex items-center justify-center bg-white pointer-events-none p-6">
+        <img src="img4.webp" class="w-full h-full object-contain mix-blend-multiply">
+    </div>
+
+</div>
+            
+            <div class="absolute bottom-3 right-3 bg-black/60 text-white text-xs px-2 py-1 rounded-full backdrop-blur-sm shadow-md z-10">
+                <span id="carousel-indicator">1/4</span>
+            </div>
+        </div>
+
+        <div class="bg-gradient-to-r from-orange-500 to-red-600 text-white p-4 flex justify-between items-center">
+            <div>
+                <div class="flex items-center space-x-2 mb-1">
+                    <p class="text-sm line-through opacity-80">R$ 4.599,00</p>
+                    <span class="text-[10px] bg-white text-red-600 px-1.5 py-0.5 rounded font-bold uppercase">Economize 99%</span>
+                </div>
+                <div class="flex items-end space-x-1">
+                    <span class="text-sm pb-1">R$</span>
+                    <span class="text-3xl font-bold leading-none">39,99</span>
+                    <span class="text-xl font-bold flex items-center pb-0.5">
+                        <i class="fa-solid fa-gift ml-1 text-[16px]"></i>
+                    </span>                
+                </div>
+            </div>
+    
+            <div class="flex flex-col items-end">
+                <div class="flex items-center text-white font-black text-[13px] mb-1 tracking-wide">
+                    <i class="fa-solid fa-bolt mr-1"></i> OFERTA RELÂMPAGO
+                </div>
+                <div class="bg-white text-orange-600 font-bold text-xs px-2 py-1 rounded shadow-sm">
+                    TERMINA EM <span id="countdown">59:59</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white p-4 mb-2">
+            <span class="bg-gray-900 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-sm mt-1 uppercase tracking-wide">Promo Mês do Consumidor</span>
+            <div class="flex items-start space-x-2 mb-2">
+                <h1 class="text-gray-900 font-bold text-lg leading-snug flex-1 mt-2">
+                    Caixa de Som Bluetooth JBL PartyBox 320
+                </h1>
+            </div>
+            <div class="flex items-center justify-between mt-3 text-xs text-gray-500">
+                <div class="flex items-center text-yellow-400">
+                    <i class="fa-solid fa-star text-[11px]"></i>
+                    <i class="fa-solid fa-star text-[11px]"></i>
+                    <i class="fa-solid fa-star text-[11px]"></i>
+                    <i class="fa-solid fa-star text-[11px]"></i>
+                    <i class="fa-solid fa-star-half-stroke text-[11px]"></i>
+                    <span class="text-gray-500 ml-1.5 font-medium text-[13px]">4.8 (1.2k)</span>
+                </div>
+                <span class="font-medium text-[13px] text-gray-600">10k+ vendidos</span>
+            </div>
+        </div>
+
+        <div class="bg-white p- mb-2 flex flex-col space-y-3">
+            <div class="bg-white p-4 mb-2 flex flex-col space-y-4">
+                <div class="flex items-start space-x-3">
+                    <div class="w-8 h-8 flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <i class="fa-solid fa-truck-fast text-[#FE2C55] text-[16px]"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-bold text-gray-900">Frete grátis</p>
+                        <p class="text-[13px] text-gray-500 mt-0.5 leading-snug">Recebimento quinta-feira • Retirada grátis em agência Mercado Livre a partir de quinta-feira</p>
+                    </div>
+                </div>
+                
+                <div class="w-full h-px bg-gray-100 mt-2"></div> 
+
+                <div class="flex items-start space-x-3">
+                    <div class="w-8 h-8 flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <i class="fa-solid fa-box-open text-gray-700 text-[16px]"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-bold text-gray-900">Devolução grátis de 30 dias</p>
+                        <p class="text-[13px] text-gray-500 mt-0.5 leading-snug">30 dias a partir da data de recebimento. Reembolso garantido sem burocracia.</p>
+                    </div>
+                </div>
+            </div>  
+        </div>
+
+        <div class="bg-white p-4 mb-2" id="secao-avaliacoes">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-sm font-bold text-gray-900">Avaliações do Produto (1.234)</h2>
+                <a href="#" class="text-xs text-gray-500 font-medium flex items-center">
+                    Ver tudo <i class="fa-solid fa-chevron-right ml-1 text-[10px]"></i>
+                </a>
+            </div>
+
+            <div class="flex space-x-2 overflow-x-auto pb-2 mb-4 scrollbar-hide" id="filter-container">
+                <button data-filter="todos" class="filter-btn bg-gray-900 border border-gray-900 text-white px-3.5 py-1.5 rounded-md text-[13px] font-medium whitespace-nowrap">Todos</button>
+                <button data-filter="com-fotos" class="filter-btn bg-gray-100 border border-gray-200 text-gray-700 px-3.5 py-1.5 rounded-md text-[13px] font-medium whitespace-nowrap">Com fotos (453)</button>
+                <button data-filter="5-estrelas" class="filter-btn bg-gray-100 border border-gray-200 text-gray-700 px-3.5 py-1.5 rounded-md text-[13px] font-medium whitespace-nowrap flex items-center gap-1.5">
+                    5 <i class="fa-solid fa-star text-yellow-500 text-[11px]"></i> (1.1k)
+                </button>
+                <button data-filter="4-estrelas" class="filter-btn bg-gray-100 border border-gray-200 text-gray-700 px-3.5 py-1.5 rounded-md text-[13px] font-medium whitespace-nowrap flex items-center gap-1.5">
+                    4 <i class="fa-solid fa-star text-yellow-500 text-[11px]"></i> (89)
+                </button>
+            </div>
+
+            <div id="reviews-list">
+                <div id="no-reviews-msg" class="hidden text-center text-gray-500 text-sm py-4">
+                    Nenhuma avaliação encontrada para este filtro.
+                </div>
+
+                <div class="review-item border-b border-gray-100 pb-4 mb-4" data-tags="com-fotos,5-estrelas">
+                    <div class="flex justify-between items-start mb-2">
+                        <div class="flex items-center space-x-2">
+                            <img src="https://i.pravatar.cc/150?img=11" class="w-8 h-8 rounded-full object-cover">
+                            <div>
+                                <span class="text-xs font-bold text-gray-900 block">Lucas M.</span>
+                                <div class="flex text-yellow-400 mt-0.5">
+                                    <i class="fa-solid fa-star text-[9px]"></i>
+                                    <i class="fa-solid fa-star text-[9px]"></i>
+                                    <i class="fa-solid fa-star text-[9px]"></i>
+                                    <i class="fa-solid fa-star text-[9px]"></i>
+                                    <i class="fa-solid fa-star text-[9px]"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <p class="text-[13px] text-gray-800 mb-3 leading-relaxed">
+                        Caixa de som sensacional! Graves muito fortes e o show de luzes é incrível. Chegou super rápido aqui em Belo Horizonte, bem antes do prazo. Recomendo muito a loja, veio super bem embalada.
+                    </p>
+                    
+                    <div class="flex space-x-2 overflow-x-auto pb-1 scrollbar-hide">
+                        <img src="av1.webp" class="w-20 h-20 shrink-0 rounded-md object-cover border border-gray-100">
+                        <img src="av2.webp" class="w-20 h-20 shrink-0 rounded-md object-cover border border-gray-100">
+                        <img src="av3.webp" class="w-20 h-20 shrink-0 rounded-md object-cover border border-gray-100">
+                    </div>
+                    
+                    <div class="text-[11px] text-gray-400 mt-3 flex items-center space-x-2 font-medium">
+                        <span>02 Mar 2026</span>
+                        <span>|</span>
+                        <span>Preto</span>
+                    </div>
+                </div>
+
+                <div class="review-item border-b border-gray-100 pb-4 mb-4" data-tags="com-fotos,5-estrelas">
+                    <div class="flex justify-between items-start mb-2">
+                        <div class="flex items-center space-x-2">
+                            <img src="https://i.pravatar.cc/150?img=68" class="w-8 h-8 rounded-full object-cover">
+                            <div>
+                                <span class="text-xs font-bold text-gray-900 block">Carlos R.</span>
+                                <div class="flex text-yellow-400 mt-0.5">
+                                    <i class="fa-solid fa-star text-[9px]"></i>
+                                    <i class="fa-solid fa-star text-[9px]"></i>
+                                    <i class="fa-solid fa-star text-[9px]"></i>
+                                    <i class="fa-solid fa-star text-[9px]"></i>
+                                    <i class="fa-solid fa-star text-[9px]"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <p class="text-[13px] text-gray-800 mb-3 leading-relaxed">
+                        Comprei para usar nos churrascos e superou minhas expectativas! A bateria realmente dura bastante e os graves são surreais de tão fortes. O painel iluminado dá um clima muito top pra festa. Vale cada centavo!
+                    </p>
+                    
+                    <div class="flex space-x-2 overflow-x-auto pb-1 scrollbar-hide">
+                        <img src="v1.webp" class="w-20 h-20 shrink-0 rounded-md object-cover border border-gray-100">
+                        <img src="v2.webp" class="w-20 h-20 shrink-0 rounded-md object-cover border border-gray-100">
+                        <img src="v3.webp" class="w-20 h-20 shrink-0 rounded-md object-cover border border-gray-100">
+                        <img src="v4.webp" class="w-20 h-20 shrink-0 rounded-md object-cover border border-gray-100">
+                        <img src="v5.webp" class="w-20 h-20 shrink-0 rounded-md object-cover border border-gray-100">
+                    </div>
+                    
+                    <div class="text-[11px] text-gray-400 mt-3 flex items-center space-x-2 font-medium">
+                        <span>25 Fev 2026</span>
+                        <span>|</span>
+                        <span>Preto</span>
+                    </div>
+                </div>
+
+                <div class="review-item border-b border-gray-100 pb-4 mb-4" data-tags="4-estrelas">
+                    <div class="flex justify-between items-start mb-2">
+                        <div class="flex items-center space-x-2">
+                            <img src="https://i.pravatar.cc/150?img=32" class="w-8 h-8 rounded-full object-cover">
+                            <div>
+                                <span class="text-xs font-bold text-gray-900 block">Fernanda T.</span>
+                                <div class="flex text-yellow-400 mt-0.5">
+                                    <i class="fa-solid fa-star text-[9px]"></i>
+                                    <i class="fa-solid fa-star text-[9px]"></i>
+                                    <i class="fa-solid fa-star text-[9px]"></i>
+                                    <i class="fa-solid fa-star text-[9px]"></i>
+                                    <i class="fa-regular fa-star text-[9px]"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <p class="text-[13px] text-gray-800 mb-3 leading-relaxed">
+                        Ótima caixa, muito potente. Achei um pouco pesada para carregar na mão, mas como tem as rodinhas estilo mala ajuda bastante. O aplicativo da JBL funciona super bem para controlar as luzes.
+                    </p>
+                    
+                    <div class="text-[11px] text-gray-400 mt-2 flex items-center space-x-2 font-medium">
+                        <span>15 Fev 2026</span>
+                        <span>|</span>
+                        <span>Preto</span>
+                    </div>
+                </div>
+
+                <div class="review-item pb-2" data-tags="5-estrelas">
+                    <div class="flex justify-between items-start mb-2">
+                        <div class="flex items-center space-x-2">
+                            <img src="https://i.pravatar.cc/150?img=47" class="w-8 h-8 rounded-full object-cover">
+                            <div>
+                                <span class="text-xs font-bold text-gray-900 block">Mariana S.</span>
+                                <div class="flex text-yellow-400 mt-0.5">
+                                    <i class="fa-solid fa-star text-[9px]"></i>
+                                    <i class="fa-solid fa-star text-[9px]"></i>
+                                    <i class="fa-solid fa-star text-[9px]"></i>
+                                    <i class="fa-solid fa-star text-[9px]"></i>
+                                    <i class="fa-solid fa-star text-[9px]"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <p class="text-[13px] text-gray-800 mb-3 leading-relaxed">
+                        Produto original e lacrado. A bateria dura bastante, perfeita pra animar o final de semana.
+                    </p>
+                    
+                    <div class="text-[11px] text-gray-400 mt-2 flex items-center space-x-2 font-medium">
+                        <span>10 Fev 2026</span>
+                        <span>|</span>
+                        <span>Preto</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white p-4 mb-2 flex items-center justify-between border-b border-gray-100">
+            <div class="flex items-center space-x-3">
+<img src="jbl-logo-CbNfWd_K.png" class="w-12 h-12 rounded-full object-contain border border-gray-100 p-1">
+                <div>
+                    <div class="flex items-center space-x-1.5">
+                        <p class="text-sm font-bold text-gray-900">JBL Official Store</p>
+                        <i class="fa-solid fa-circle-check text-[#1D9BF0] text-sm" title="Conta Verificada"></i>
+                    </div>
+                    <p class="text-[11px] text-gray-500 mt-0.5">Ativo há 3 minutos</p>
+                </div>
+            </div>
+            <button class="text-gray-900 border border-gray-300 text-xs px-4 py-1.5 rounded-md hover:bg-gray-50 font-bold">
+                Ver Loja
+            </button>
+        </div>
+
+        <div class="bg-white p-4 mb-2 text-gray-800 text-[13px] leading-relaxed space-y-4">
+            <h2 class="text-base font-bold text-gray-900 border-b border-gray-100 pb-2">Descrição do produto</h2>
+            <p class="font-medium text-gray-900">Potência, qualidade e diversão em um só produto.</p>
+            <p>
+                A Caixa de Som Bluetooth JBL PartyBox 320 foi desenvolvida para quem busca som profissional, graves intensos e uma experiência visual impressionante com luzes LED sincronizadas com a batida da música.
+            </p>
+            <p>
+                Com JBL Pro Sound, ela entrega áudio limpo e poderoso, ideal para festas, churrascos, eventos e uso em ambientes internos ou externos. Sua bateria de longa duração, com até 18 horas de reprodução, garante música do começo ao fim sem interrupções.
+            </p>
+            <p>
+                Além disso, conta com rodinhas e alça telescópica, facilitando o transporte, e proteção contra respingos (IPX4), oferecendo mais segurança em ambientes abertos.
+            </p>
+            
+            <div class="space-y-2 pt-2">
+                <h3 class="font-bold text-gray-900 text-sm">BENEFÍCIOS</h3>
+                <ul class="list-disc list-inside space-y-1 pl-1">
+                    <li>Som potente e graves reforçados</li>
+                    <li>Iluminação dinâmica que transforma qualquer ambiente</li>
+                    <li>Longa duração de bateria (até 18 horas)</li>
+                    <li>Fácil transporte e alta durabilidade</li>
+                </ul>
+            </div>
+
+            <div class="space-y-1.5 pt-2">
+                <h3 class="font-bold text-gray-900 text-sm">JBL PRO SOUND</h3>
+                <p>Som potente e com graves profundos que preenchem qualquer ambiente. A tecnologia JBL Pro Sound garante áudio de alta qualidade, perfeito para festas e eventos.</p>
+            </div>
+
+            <div class="space-y-1.5 pt-2">
+                <h3 class="font-bold text-gray-900 text-sm">SHOW DE LUZES FUTURISTA</h3>
+                <p>LEDs sincronizados com a música criam uma experiência visual única. A iluminação dinâmica transforma qualquer espaço em uma pista de dança.</p>
+            </div>
+
+            <div class="space-y-1.5 pt-2">
+                <h3 class="font-bold text-gray-900 text-sm">BATERIA DE LONGA DURAÇÃO</h3>
+                <p>Com até 18 horas de reprodução, a PartyBox 320 garante música do começo ao fim sem interrupções. Perfeita para eventos longos e uso portátil.</p>
+            </div>
+
+            <div class="space-y-1.5 pt-2">
+                <h3 class="font-bold text-gray-900 text-sm">RESISTÊNCIA IPX4</h3>
+                <p>Proteção contra respingos para uso em ambientes externos com segurança. Ideal para churrascos, piscinas e eventos ao ar livre.</p>
+            </div>
+
+            <div class="space-y-1.5 pt-2">
+                <h3 class="font-bold text-gray-900 text-sm">CONECTIVIDADE COMPLETA</h3>
+                <p>Bluetooth, USB e entrada para microfone/guitarra. Conecte seus dispositivos facilmente e até karaokê com entrada para microfone.</p>
+            </div>
+
+            <div class="space-y-2 pt-2">
+                <h3 class="font-bold text-gray-900 text-sm">CARACTERÍSTICAS PRINCIPAIS</h3>
+                <ul class="list-disc list-inside space-y-1 pl-1">
+                    <li>Material: Estrutura reforçada em plástico ABS de alta resistência</li>
+                    <li>Versatilidade: Ideal para festas, eventos, uso doméstico e ambientes externos</li>
+                    <li>Transporte facilitado com rodinhas e alça retrátil</li>
+                </ul>
+            </div>
+
+            <div class="space-y-2 pt-2 pb-2">
+                <h3 class="font-bold text-gray-900 text-sm">ESPECIFICAÇÕES TÉCNICAS</h3>
+                <ul class="list-none space-y-1.5 pl-1 font-medium text-gray-700">
+                    <li><span class="text-gray-900 font-bold">Altura:</span> 68,7 cm</li>
+                    <li><span class="text-gray-900 font-bold">Largura:</span> 32,5 cm</li>
+                    <li><span class="text-gray-900 font-bold">Profundidade:</span> 36,7 cm</li>
+                    <li><span class="text-gray-900 font-bold">Peso:</span> 17,4 kg</li>
+                    <li><span class="text-gray-900 font-bold">Cor:</span> Preto</li>
+                    <li><span class="text-gray-900 font-bold">Conectividade:</span> Bluetooth, USB, Entrada Aux</li>
+                    <li><span class="text-gray-900 font-bold">Resistência:</span> IPX4</li>
+                    <li><span class="text-gray-900 font-bold">Bateria:</span> Até 18 horas</li>
+                </ul>
+            </div>
+
+        </div>
+
+     <footer class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white border-t border-gray-100 h-16 z-30 px-3 py-2 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-1.5 h-full">
+        <button id="btn-chat-footer" class="btn-active-scale flex flex-col items-center justify-center text-gray-500 w-[52px] h-full hover:bg-gray-50 rounded-xl transition-colors">
+            <i class="fa-regular fa-comment-dots text-[17px]"></i>
+            <span class="text-[9px] mt-1 font-bold uppercase tracking-tighter">Chat</span>
+        </button>
+        <button id="btn-shop-footer" class="btn-active-scale flex flex-col items-center justify-center text-gray-500 w-[52px] h-full hover:bg-gray-50 rounded-xl transition-colors">
+            <i class="fa-solid fa-store text-[17px]"></i>
+            <span class="text-[9px] mt-1 font-bold uppercase tracking-tighter">Loja</span>
+        </button>
+        <button id="btn-cart-footer" class="btn-active-scale flex flex-col items-center justify-center text-gray-500 w-[52px] h-full hover:bg-gray-50 rounded-xl transition-colors">
+            <i class="fa-solid fa-cart-shopping text-[17px]"></i>
+            <span class="text-[9px] mt-1 font-bold uppercase tracking-tighter">Carrinho</span>
+        </button>
+    </div>
+    
+ <button onclick="window.location.href='checkout.html'" class="flex-1 h-full bg-[#FE2C55] rounded-xl text-white text-[13px] font-black uppercase tracking-wide btn-active-scale hover:bg-[#e0264b] shadow-md shadow-[#FE2C55]/20">
+    Comprar Agora
+</button>
+</footer>
+    </div>
+<div id="chat-drawer" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-gray-50 z-50 rounded-t-2xl shadow-2xl transition-transform duration-300 translate-y-full flex flex-col h-[80vh]">    <div class="bg-white p-4 border-b border-gray-100 rounded-t-2xl flex justify-between items-center">
+        <div class="flex items-center space-x-3">
+<img src="jbl-logo-CbNfWd_K.png" class="w-8 h-8 object-contain">            <div>
+                <p class="text-sm font-bold text-gray-900">Suporte JBL</p>
+                <p class="text-[10px] text-green-500 font-bold">• Online agora</p>
+            </div>
+        </div>
+        <button id="close-chat" class="text-gray-400 p-2"><i class="fa-solid fa-xmark text-lg"></i></button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-4 space-y-4 scrollbar-hide" id="chat-content">
+        <div class="flex items-start space-x-2">
+            <div class="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm border border-gray-100 max-w-[80%] text-[13px] text-gray-800">
+                Olá! 👋 Seja bem-vindo à JBL Official. Escolha uma dúvida abaixo ou digite sua mensagem:
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white px-2 py-3 border-t border-gray-50 flex space-x-2 overflow-x-auto scrollbar-hide shadow-[0_-10px_15px_-3px_rgba(0,0,0,0.02)]">
+        <button class="chat-q shrink-0 bg-gray-50 border border-gray-200 text-gray-700 px-4 py-2 rounded-full text-[11px] font-bold btn-active-scale" data-answer="O prazo de entrega é de 3 a 7 dias úteis, dependendo da sua região. Enviamos com código de rastreamento!">Qual o prazo de entrega?</button>
+        <button class="chat-q shrink-0 bg-gray-50 border border-gray-200 text-gray-700 px-4 py-2 rounded-full text-[11px] font-bold btn-active-scale" data-answer="Sim! Todos os nossos produtos têm 12 meses de garantia do fabricante + 3 meses de garantia da loja.">Tem garantia?</button>
+        <button class="chat-q shrink-0 bg-gray-50 border border-gray-200 text-gray-700 px-4 py-2 rounded-full text-[11px] font-bold btn-active-scale" data-answer="Sim! Parcelamos em até 12x sem juros no cartão de crédito. Também aceitamos Pix com 5% de desconto.">Aceita parcelamento?</button>
+        <button class="chat-q shrink-0 bg-gray-50 border border-gray-200 text-gray-700 px-4 py-2 rounded-full text-[11px] font-bold btn-active-scale" data-answer="Sim! Todos os produtos são enviados com nota fiscal eletrônica. Você receberá por e-mail assim que o pedido for processado.">Vem com nota fiscal?</button>
+        <button class="chat-q shrink-0 bg-gray-50 border border-gray-200 text-gray-700 px-4 py-2 rounded-full text-[11px] font-bold btn-active-scale" data-answer="O produto é bivolt! Funciona tanto em 127V quanto em 220V.">Qual a voltagem disponível?</button>
+    </div>
+
+    <div class="bg-white p-4 border-t border-gray-100 flex items-center space-x-3 pb-6">
+        <div class="flex-1 bg-gray-100 rounded-full px-4 py-2.5 text-sm text-gray-400 italic">
+            Digite sua mensagem...
+        </div>
+        <button class="text-[#FE2C55] text-xl px-2"><i class="fa-solid fa-paper-plane"></i></button>
+    </div>
+</div>
+<div id="shop-drawer" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white z-50 rounded-t-3xl shadow-2xl transition-transform duration-300 translate-y-full flex flex-col max-h-[90vh] pb-4">
+    <div class="p-5 flex justify-between items-center border-b border-gray-50 shrink-0">
+        <h2 class="text-gray-900 font-bold text-lg">Sobre a Loja</h2>
+        <button id="close-shop" class="text-gray-400 p-2 hover:bg-gray-100 rounded-full w-8 h-8 flex items-center justify-center">
+            <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+    </div>
+
+    <div class="overflow-y-auto p-5 scrollbar-hide space-y-6">
+        <div class="flex items-center space-x-4">
+            <div class="w-16 h-16 rounded-full border border-pink-100 flex items-center justify-center p-2 shadow-sm">
+                <img src="jbl-logo-CbNfWd_K.png" class="w-full object-contain">
+            </div>
+            <div>
+                <h3 class="text-xl font-bold text-gray-900">JBL Oficial</h3>
+                <div class="flex items-center space-x-2 mt-1">
+                    <div class="flex items-center text-yellow-500 space-x-1">
+                        <i class="fa-solid fa-star text-xs"></i>
+                        <span class="text-gray-900 font-bold text-sm">4.9</span>
+                    </div>
+                    <span class="text-gray-300">•</span>
+                    <span class="text-green-500 font-bold text-sm">98% positivas</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+            <div class="bg-gray-50 p-4 rounded-2xl flex flex-col items-center justify-center text-center">
+                <i class="fa-solid fa-box text-[#FE2C55] mb-2"></i>
+                <span class="text-lg font-bold text-gray-900 leading-none">207</span>
+                <span class="text-[10px] text-gray-400 font-bold mt-1 uppercase tracking-tighter">Produtos</span>
+            </div>
+            <div class="bg-gray-50 p-4 rounded-2xl flex flex-col items-center justify-center text-center">
+                <i class="fa-solid fa-star text-yellow-500 mb-2"></i>
+                <span class="text-lg font-bold text-gray-900 leading-none">4.9</span>
+                <span class="text-[10px] text-gray-400 font-bold mt-1 uppercase tracking-tighter">Avaliação</span>
+            </div>
+            <div class="bg-gray-50 p-4 rounded-2xl flex flex-col items-center justify-center text-center">
+                <i class="fa-solid fa-clock text-green-500 mb-2"></i>
+                <span class="text-lg font-bold text-gray-900 leading-none">2h</span>
+                <span class="text-[10px] text-gray-400 font-bold mt-1 uppercase tracking-tighter">Resposta</span>
+            </div>
+        </div>
+
+        <div class="space-y-2">
+            <h4 class="text-sm font-bold text-gray-900 uppercase tracking-wide">Sobre nós</h4>
+            <p class="text-[13px] text-gray-500 leading-relaxed font-medium">
+                A JBL Oficial é a loja autorizada JBL no Brasil, especializada em equipamentos de áudio de alta qualidade. Trabalhamos exclusivamente com produtos originais JBL, oferecendo caixas de som, fones de ouvido e muito mais. Oferecemos garantia estendida e suporte técnico especializado para todos os nossos produtos.
+            </p>
+        </div>
+
+        <div class="space-y-3">
+            <h4 class="text-sm font-bold text-gray-900 uppercase tracking-wide">Garantias</h4>
+            <div class="bg-gray-50/50 border border-gray-100 p-4 rounded-2xl flex items-center space-x-4">
+                <div class="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm">
+                    <i class="fa-solid fa-shield-halved text-green-500"></i>
+                </div>
+                <div>
+                    <p class="text-sm font-bold text-gray-900">Garantia de 12 meses</p>
+                    <p class="text-[11px] text-gray-400 font-medium">Cobertura total do fabricante</p>
+                </div>
+            </div>
+            <div class="bg-gray-50/50 border border-gray-100 p-4 rounded-2xl flex items-center space-x-4">
+                <div class="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm">
+                    <i class="fa-solid fa-cube text-[#FE2C55]"></i>
+                </div>
+                <div>
+                    <p class="text-sm font-bold text-gray-900">Entrega segura</p>
+                    <p class="text-[11px] text-gray-400 font-medium">Embalagem reforçada e rastreável</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>    
+</div>
+</body>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        // --- LÓGICA DO CRONÔMETRO ---
+        const minSegundos = 45 * 60; 
+        const maxSegundos = (57 * 60) + 35; 
+        
+        let tempo = Math.floor(Math.random() * (maxSegundos - minSegundos + 1)) + minSegundos;
+        const display = document.getElementById('countdown');
+        let timerInterval;
+        
+        function atualizarTimer() {
+            let minutos = parseInt(tempo / 60, 10);
+            let segundos = parseInt(tempo % 60, 10);
+
+            minutos = minutos < 10 ? "0" + minutos : minutos;
+            segundos = segundos < 10 ? "0" + segundos : segundos;
+
+            display.textContent = minutos + ":" + segundos;
+
+            if (--tempo < 0) {
+                tempo = 0;
+                clearInterval(timerInterval);
+            }
+        }
+
+        if (display) {
+            atualizarTimer(); 
+            timerInterval = setInterval(atualizarTimer, 1000); 
+        }
+
+        // --- LÓGICA DO CARROSSEL DE IMAGENS ---
+        const carousel = document.getElementById('product-carousel');
+        const indicator = document.getElementById('carousel-indicator');
+        const totalImages = 4;
+
+        if (carousel && indicator) {
+            carousel.addEventListener('scroll', () => {
+                const scrollPosition = carousel.scrollLeft;
+                const containerWidth = carousel.clientWidth;
+                if (containerWidth === 0) return; 
+                
+                const currentIndex = Math.round(scrollPosition / containerWidth);
+                indicator.textContent = `${currentIndex + 1}/${totalImages}`;
+            });
+
+            let isDown = false;
+            let startX;
+            let scrollLeft;
+
+            carousel.addEventListener('mousedown', (e) => {
+                isDown = true;
+                carousel.style.scrollSnapType = 'none'; 
+                startX = e.pageX - carousel.offsetLeft;
+                scrollLeft = carousel.scrollLeft;
+            });
+
+            carousel.addEventListener('mouseleave', () => {
+                isDown = false;
+                carousel.style.scrollSnapType = 'x mandatory';
+            });
+
+            carousel.addEventListener('mouseup', () => {
+                isDown = false;
+                carousel.style.scrollSnapType = 'x mandatory'; 
+            });
+
+            carousel.addEventListener('mousemove', (e) => {
+                if (!isDown) return;
+                e.preventDefault();
+                const x = e.pageX - carousel.offsetLeft;
+                const walk = (x - startX) * 1.5; 
+                carousel.scrollLeft = scrollLeft - walk;
+            });
+        }
+
+        // --- LÓGICA DOS FILTROS DE AVALIAÇÃO (ESTILO TIKTOK) ---
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const reviews = document.querySelectorAll('.review-item');
+        const noReviewsMsg = document.getElementById('no-reviews-msg');
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // 1. Atualizar visual dos botões
+                filterBtns.forEach(b => {
+                    b.classList.remove('bg-gray-900', 'border-gray-900', 'text-white');
+                    b.classList.add('bg-gray-100', 'border-gray-200', 'text-gray-700');
+                });
+                
+                btn.classList.remove('bg-gray-100', 'border-gray-200', 'text-gray-700');
+                btn.classList.add('bg-gray-900', 'border-gray-900', 'text-white');
+
+                // 2. Lógica de Filtragem
+                const filterType = btn.getAttribute('data-filter');
+                let hasVisibleReviews = false;
+
+                reviews.forEach(review => {
+                    const tags = review.getAttribute('data-tags');
+                    
+                    if (filterType === 'todos') {
+                        review.style.display = 'block';
+                        hasVisibleReviews = true;
+                    } else if (tags && tags.includes(filterType)) {
+                        review.style.display = 'block';
+                        hasVisibleReviews = true;
+                    } else {
+                        review.style.display = 'none';
+                    }
+                });
+
+                // 3. Mostra ou esconde mensagem de "Nenhuma avaliação"
+                if (!hasVisibleReviews) {
+                    noReviewsMsg.classList.remove('hidden');
+                } else {
+                    noReviewsMsg.classList.add('hidden');
+                }
+            });
+        });
+    });
+
+    const overlay = document.getElementById('overlay');
+
+// Fechar (X)
+document.getElementById('btn-close').onclick = () => {
+    const toast = document.getElementById('toast');
+    toast.classList.remove('hidden');
+    setTimeout(() => toast.classList.add('hidden'), 2000);
+};
+
+// Compartilhar
+document.getElementById('btn-share').onclick = async () => {
+    if (navigator.share) {
+        try { await navigator.share({ title: 'JBL PartyBox 320', url: window.location.href }); } catch (err) {}
+    }
+};
+
+// Abrir Carrinho
+document.getElementById('btn-cart').onclick = () => {
+    document.getElementById('cart-drawer').classList.add('active');
+    overlay.classList.add('active');
+};
+
+// Mais Opções
+// Lógica para o botão de 3 pontos (Toast discreto)
+document.getElementById('btn-more').onclick = () => {
+    const toastMore = document.getElementById('toast-more');
+    
+    // Mostra o toast
+    toastMore.classList.remove('hidden');
+    
+    // Esconde automaticamente após 3 segundos
+    setTimeout(() => {
+        toastMore.classList.add('hidden');
+    }, 3000);
+};
+
+// Fechar Carrinho ao clicar no "X"
+document.getElementById('close-cart').onclick = () => {
+    document.getElementById('cart-drawer').classList.remove('active');
+    document.getElementById('overlay').classList.remove('active');
+};
+
+// Fechar Carrinho ao clicar no fundo escuro (overlay)
+document.getElementById('overlay').onclick = () => {
+    document.getElementById('cart-drawer').classList.remove('active');
+    document.getElementById('overlay').classList.remove('active');
+    // Aproveita para esconder o toast-more se estiver aberto também
+    document.getElementById('toast-more').classList.add('hidden');
+};
+
+// --- LÓGICA DO CHAT ---
+const chatDrawer = document.getElementById('chat-drawer');
+const chatContent = document.getElementById('chat-content');
+
+// Abrir e Fechar Chat
+document.getElementById('btn-chat-footer').onclick = () => {
+    chatDrawer.classList.remove('translate-y-full');
+    document.getElementById('overlay').classList.add('active');
+};
+
+document.getElementById('close-chat').onclick = () => {
+    chatDrawer.classList.add('translate-y-full');
+    document.getElementById('overlay').classList.remove('active');
+};
+
+// Funcionalidade das perguntas
+// Funcionalidade das perguntas com animações fluídas
+document.querySelectorAll('.chat-q').forEach(button => {
+    button.onclick = function() {
+        const question = this.innerText;
+        const answer = this.getAttribute('data-answer');
+
+        // Mensagem do usuário (Agora com animação fluída)
+        const userMsg = `
+            <div class="flex justify-end opacity-0 animate-msg-user">
+                <div class="bg-gray-900 text-white p-3 rounded-2xl rounded-tr-none shadow-sm max-w-[80%] text-[13px] font-medium">
+                    ${question}
+                </div>
+            </div>`;
+        
+        chatContent.insertAdjacentHTML('beforeend', userMsg);
+        chatContent.scrollTop = chatContent.scrollHeight;
+
+        // Resposta da loja (Agora com animação fluída)
+        setTimeout(() => {
+            const storeMsg = `
+                <div class="flex items-start space-x-2 opacity-0 animate-msg-store">
+                    <div class="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm border border-gray-100 max-w-[80%] text-[13px] text-gray-800">
+                        ${answer}
+                    </div>
+                </div>`;
+            
+            chatContent.insertAdjacentHTML('beforeend', storeMsg);
+            chatContent.scrollTop = chatContent.scrollHeight;
+        }, 600);
+    };
+});
+
+// Botão de Carrinho no Rodapé (Mesma função do cabeçalho)
+document.getElementById('btn-cart-footer').onclick = () => {
+    document.getElementById('cart-drawer').classList.add('active');
+    document.getElementById('overlay').classList.add('active');
+};
+// Seleciona o novo drawer da loja
+const shopDrawer = document.getElementById('shop-drawer');
+
+// Abrir Loja ao clicar no botão do rodapé
+// Nota: Certifique-se que o botão no footer tenha o id="btn-shop-footer"
+document.querySelector('.fa-solid.fa-store').parentElement.id = "btn-shop-footer";
+
+document.getElementById('btn-shop-footer').onclick = () => {
+    shopDrawer.classList.remove('translate-y-full');
+    overlay.classList.add('active');
+};
+
+// Fechar Loja no "X"
+document.getElementById('close-shop').onclick = () => {
+    shopDrawer.classList.add('translate-y-full');
+    overlay.classList.remove('active');
+};
+
+// Atualizando o clique no overlay para fechar também a loja
+overlay.addEventListener('click', () => {
+    shopDrawer.classList.add('translate-y-full');
+    // ... manter as outras funções de fechar carrinho e chat aqui ...
+});
+</script>
+</html>
